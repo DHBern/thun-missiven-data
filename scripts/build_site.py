@@ -5,7 +5,7 @@
 The unit is the **letter**: readings/letters.tsv splits the Transkribus
 documents into letters by the scan file names (scripts/letters.py), and every
 letter carries its pages with their readings, the page image on Transkribus
-(IIIF), and the regest drafted by a language model, where there is one.
+(served from tei since 14.12.2026), and the regest drafted by a language model, where there is one.
 
 There is no edition and no ground truth for this corpus: every reading is a
 machine's, and none is scored. Where a page has more than one reading, the
