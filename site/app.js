@@ -2,7 +2,8 @@
    Forked from the St. Gallen Missives viewer (DHBern/sg-missiven-data): no
    edition, no scores; the register is generated from the automatic tagging. The unit is the letter (readings/letters.tsv,
    split by the scan file names), with its pages, their machine readings, the
-   page images from Transkribus (IIIF) and, where one exists, a regest drafted
+   page images (static copies on tei since Transkribus refused anonymous IIIF
+   requests, 14.12.2026) and, where one exists, a regest drafted
    by a language model. */
 (() => {
   "use strict";
@@ -14,7 +15,10 @@
   };
   state.reader = store.get("reader", "");
   state.mode = store.get("mode", "plain");
-  const IIIF = "https://files.transkribus.eu/iiif/2/";
+  /* page images and thumbnails: the scans on tei (ops/tei/nginx-thun-missiven-images.conf),
+     since files.transkribus.eu refuses anonymous IIIF requests (403, 14.12.2026) */
+  const IMG = "https://tei.dh.unibe.ch/thun-missiven/img/";
+  const THUMBS = "https://tei.dh.unibe.ch/thun-missiven/thumbs/";
 
   /* Language: ?lang=de|en, else the viewer's last choice, else the browser's. */
   const urlLang = new URLSearchParams(location.search).get("lang");
@@ -54,7 +58,7 @@
   const readerLabel = (id) => { const r = (state.readers || []).find((x) => x.id === id); return r ? loc(r, "label") : (id || T("a machine reading", "einer maschinellen Lesung")); };
   /* "BAT 663.1, Nr. 500" / "BAT 663.1, no. 500" */
   const titleOf = (l) => `BAT ${l.shelf}, ${T("no.", "Nr.")} ${l.nr}`;
-  const thumb = (tk) => `${IIIF}${encodeURIComponent(tk)}/full/200,/0/default.jpg`;
+  const thumb = (tk) => `${THUMBS}${encodeURIComponent(tk)}.jpg`;
   /* r, v, r2, v1 … -> Recto, Verso, Recto 2, Verso 1 */
   function sideLabel(s) {
     const m = /^([rv])(\d*)$/i.exec(s || "");
@@ -63,8 +67,8 @@
   }
   const noteLabel = (n) => ({ aufgeklappt: T("opened out", "aufgeklappt"), "weitere Aufnahme": T("further scan", "weitere Aufnahme") }[n] || n || "");
   const pageLabel = (p) => sideLabel(p.side) + (p.note && !p.extra ? ` (${noteLabel(p.note)})` : "");
-  const DIGI = () => T("The letters were digitised by the University of Zurich (Chair of Prof. Simon Teuscher); the images are served by Transkribus.",
-    "Die Digitalisierung erfolgte durch die Universität Zürich (Lehrstuhl Prof. Simon Teuscher); die Bilder liefert Transkribus.");
+  const DIGI = () => T("The letters were digitised by the University of Zurich (Chair of Prof. Simon Teuscher).",
+    "Die Digitalisierung erfolgte durch die Universität Zürich (Lehrstuhl Prof. Simon Teuscher).");
 
   /* ---------- dates (dates/dates.jsonl, scripts/dates.py) and keywords ---------- */
   const WD = { Mo: ["Mon", "Mo"], Di: ["Tue", "Di"], Mi: ["Wed", "Mi"], Do: ["Thu", "Do"], Fr: ["Fri", "Fr"], Sa: ["Sat", "Sa"], So: ["Sun", "So"] };
@@ -1164,7 +1168,7 @@
       Die Seiten liegen in der Transkribus-Sammlung 2329424 («BAT Thuner Missiven neu»), 36 Dokumente nach Signatur (663 bis 666.1) und Briefnummern.</p>
       <h2>Was zu sehen ist</h2>
       <ul>
-        <li><b>Briefe mit ihren Bildern.</b> Die Digitalisierung erfolgte durch die Universität Zürich (Lehrstuhl Prof. Simon Teuscher). Die Bilder werden von Transkribus ausgeliefert (IIIF) und lassen sich vergrössern.</li>
+        <li><b>Briefe mit ihren Bildern.</b> Die Digitalisierung erfolgte durch die Universität Zürich (Lehrstuhl Prof. Simon Teuscher). Die Bilder lassen sich vergrössern.</li>
         <li><b>Die Einheit ist der Brief.</b> Die Briefe sind nach den Dateinamen der Aufnahmen getrennt, die Signatur, Nummer und Seite tragen (z. B. <code>BAT_666.1_500_r.png</code>: BAT 666.1, Nr. 500, Recto). Einige Briefe sind ein zweites Mal aufgenommen; diese Aufnahmen stehen nach den Seiten als «weitere Aufnahme».</li>
         <li><b>St. Gallen.</b> Zwischen den Thuner und den <a href="https://dhbern.github.io/sg-missiven-data/" target="_blank" rel="noopener">St. Galler Missiven</a> wurde kein gleicher Brief und keine Antwort gefunden (Vergleich vom 15.11.2026, auf der Argon-Lesung wiederholt am 18.11.2026). Wo zwei Briefe dasselbe Ereignis betreffen, steht ein Hinweis beim Brief. In Thun liegt ein Brief aus St. Gallen von 1412 (<a href="#/letter/bat_663_176/1">BAT 663, Nr. 176</a>). In St. Gallen liegt ein Brief aus Thun von 1632 (<a href="https://dhbern.github.io/sg-missiven-data/#/letter/stasg_missiv_unedited_02887/1" target="_blank" rel="noopener">Nr. 2887</a>), später als die Thuner Briefe hier.</li>
         <li><b>Keine Edition; Handtranskriptionen für 139 Seiten.</b> Es gibt keine geprüfte Edition. 139 Seiten aus 126 Briefen sind 2016/17 in einem Kurs von Hand in Transkribus transkribiert worden; sie stehen als Leser «Handtranskription (2017)» an erster Stelle, ungeprüft. An ihnen gemessen liegt Gemini 4 Argon bei 12,8 % Zeichenfehlern, PyLaia bei 16,4 %, Gemini 3.8 Flash bei 19,7 % (<a href="https://github.com/DHBern/thun-missiven-data/blob/main/docs/GROUND_TRUTH.md" target="_blank" rel="noopener">docs/GROUND_TRUTH.md</a>). Alle anderen Seiten haben nur maschinelle Lesungen, unkorrigiert.</li>
@@ -1185,7 +1189,7 @@
       The pages are in Transkribus collection 2329424 ("BAT Thuner Missiven neu"), 36 documents by shelfmark (663 to 666.1) and letter numbers.</p>
       <h2>What you see</h2>
       <ul>
-        <li><b>Letters with their images.</b> The letters were digitised by the University of Zurich (Chair of Prof. Simon Teuscher). The images are served by Transkribus (IIIF) and can be zoomed.</li>
+        <li><b>Letters with their images.</b> The letters were digitised by the University of Zurich (Chair of Prof. Simon Teuscher). The images can be zoomed.</li>
         <li><b>The unit is the letter.</b> The letters were told apart by the file names of the scans, which carry shelfmark, number and side (e.g. <code>BAT_666.1_500_r.png</code>: BAT 666.1, no. 500, recto). Some letters were scanned a second time; those scans follow the pages as "further scan".</li>
         <li><b>St. Gallen.</b> No letter was found in both the Thun and the <a href="https://dhbern.github.io/sg-missiven-data/" target="_blank" rel="noopener">St. Gallen Missives</a>, and none that answers one in the other (compared 15.11.2026, repeated on the Argon reading 18.11.2026). Where two letters concern the same event, a hint stands with the letter. Thun holds a letter from St. Gallen of 1412 (<a href="#/letter/bat_663_176/1">BAT 663, no. 176</a>). St. Gallen holds a letter from Thun of 1632 (<a href="https://dhbern.github.io/sg-missiven-data/#/letter/stasg_missiv_unedited_02887/1" target="_blank" rel="noopener">no. 2887</a>), later than the Thun letters here.</li>
         <li><b>No edition; hand transcriptions for 139 pages.</b> There is no checked edition. 139 pages of 126 letters were transcribed by hand in Transkribus in a course in 2016/17; they are the first reader, "Hand transcription (2017)", unchecked. Measured against them, Gemini 4 Argon has 12.8 % character errors, PyLaia 16.4 %, Gemini 3.8 Flash 19.7 % (<a href="https://github.com/DHBern/thun-missiven-data/blob/main/docs/GROUND_TRUTH.md" target="_blank" rel="noopener">docs/GROUND_TRUTH.md</a>). All other pages have machine readings only, uncorrected.</li>
@@ -1836,37 +1840,37 @@
     return out.replace(/ \n/g, "\n");
   }
 
-  /* ---------- image (IIIF on files.transkribus.eu) ---------- */
+  /* ---------- image (the scan on tei, one JPEG per page) ---------- */
   function destroyOsd() { if (state.osd) { state.osd.destroy(); state.osd = null; } delete app.dataset.tk; }
   function noImage(msg) {
     const el = document.getElementById("osd");
     if (el) el.innerHTML = `<p class="noimg">${msg}</p>`;
   }
-  /* Transkribus' info.json lists `sizes`; with `sizes` OpenSeadragon 4.1 stops
-     at a thumbnail (as on the St. Gallen IIIF server), so it is dropped. */
-  async function openImage(page) {
-    if (!page.tk) { noImage(T("No image for this page.", "Kein Bild zu dieser Seite.")); return; }
+  /* The whole scan (up to 4752 px, about half a megabyte) as one image, zoomed by
+     OpenSeadragon itself; the lines on it are in units of the image width, so its
+     pixel size does not matter. */
+  function openImage(page) {
+    if (!page.tk || !page.key) { noImage(T("No image for this page.", "Kein Bild zu dieser Seite.")); return; }
     if (!window.OpenSeadragon) { noImage(T("The image viewer did not load.", "Der Bildbetrachter wurde nicht geladen.")); return; }
-    const base = IIIF + encodeURIComponent(page.tk);
-    noImage(T("Loading the image from Transkribus…", "Das Bild wird von Transkribus geladen…"));
-    let info = null;
-    try { info = await json(`${base}/info.json`); } catch { info = null; }
-    if (app.dataset.tk !== page.tk || !document.getElementById("osd")) return;
-    if (!info) { noImage(T("The image could not be loaded from Transkribus.", "Das Bild konnte nicht von Transkribus geladen werden.")); return; }
-    info["@id"] = base;
-    delete info.sizes;
+    const url = `${IMG}${encodeURIComponent(page.key)}.jpg`;
     document.getElementById("osd").innerHTML = "";
-    state.osd = OpenSeadragon({
+    const osd = OpenSeadragon({
       id: "osd",
       prefixUrl: "https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/",
-      tileSources: info,
+      tileSources: { type: "image", url, buildPyramid: false },
       showNavigator: true, navigatorPosition: "BOTTOM_RIGHT",
       gestureSettingsMouse: { clickToZoom: false },
       crossOriginPolicy: "Anonymous",
     });
-    trackImage(state.osd);
+    osd.addOnceHandler("open-failed", () => {
+      if (state.osd !== osd) return;
+      destroyOsd(); app.dataset.tk = page.tk;
+      noImage(T("The image could not be loaded.", "Das Bild konnte nicht geladen werden."));
+    });
+    state.osd = osd;
+    trackImage(osd);
     const el = document.getElementById("imglink");
-    if (el) el.innerHTML = `<a href="${esc(base)}/full/max/0/default.jpg" target="_blank" rel="noopener">${T("Full image", "Ganzes Bild")} ↗</a>`;
+    if (el) el.innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener">${T("Full image", "Ganzes Bild")} ↗</a>`;
   }
 
   /* ---------- entities (hook: entities/<reader>.jsonl, none yet) ---------- */
